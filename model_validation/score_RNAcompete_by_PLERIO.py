@@ -45,19 +45,22 @@ for protein in model_weights.columns:
     targets = targets[mask]
     rho3, p3 = spearmanr(preds_3, targets)
     rho5, p5 = spearmanr(preds_5, targets)
+    rhoboth, pb = spearmanr(preds_3 + preds_5, targets)
+
     results[protein] = {
         "n_7mers": int(len(targets)),
         "spearman_3mer": float(rho3),
         "spearman_5mer": float(rho5),
+        "spearman_both": float(rhoboth),
+        "pval_both": float(pb),
         "pval_3mer": float(p3),
         "pval_5mer": float(p5)
     }
     weights[protein] = {
         "preds_3": preds_3,
         "preds_5": preds_5,
+        "preds_both": preds_3 + preds_5,
         "targets": targets}
 
 with open("rnacomp_validation.json", "w") as f:
     json.dump(results, f)
-with open("rnacomp_vs_plerio_scores.json", "w") as f:
-    json.dump(weights, f)
